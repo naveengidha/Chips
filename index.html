@@ -35,47 +35,37 @@ h1{text-align:center;color:#f5c842;margin:0 0 4px;font-size:26px;letter-spacing:
 /* ── Session card ── */
 .scard{background:repeating-linear-gradient(45deg,rgba(245,200,66,0.025) 0,rgba(245,200,66,0.025) 1px,transparent 1px,transparent 10px),repeating-linear-gradient(-45deg,rgba(245,200,66,0.025) 0,rgba(245,200,66,0.025) 1px,transparent 1px,transparent 10px),#0d1f10;border:1px solid rgba(245,200,66,0.2);border-radius:12px;margin-bottom:10px;overflow:hidden;cursor:pointer;transition:border-color .15s;}
 .scard:hover,.scard:active{border-color:rgba(245,200,66,0.55);}
-.scard-body{padding:13px 14px 10px;}
-.scard-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;}
-.scard-label{font-size:11px;font-weight:bold;color:#f5c842;letter-spacing:.5px;text-transform:uppercase;font-family:'Georgia','Times New Roman',serif;}
-.scard-date{font-size:11px;color:rgba(255,255,255,0.45);}
-.scard-mid{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;}
-.scard-info{flex:1;min-width:0;}
-.scard-venue{font-size:15px;font-weight:bold;color:rgba(255,235,180,0.92);line-height:1.2;margin-bottom:2px;font-family:'Georgia','Times New Roman',serif;}
-.scard-meta{font-size:11px;color:rgba(255,255,255,0.38);}
-.scard-result{display:flex;flex-direction:column;gap:2px;flex-shrink:0;margin-left:12px;align-items:flex-end;}
-.scard-pnl{font-size:20px;font-weight:bold;font-family:'Courier New',monospace;}
-.scard-pnl.win{color:#4cd97a;}
-.scard-pnl.loss{color:#e06060;}
-.scard-pnl.even{color:rgba(255,255,255,0.4);}
-.scard-hands{font-size:11px;color:rgba(255,255,255,0.35);}
+.scard-body{padding:13px 14px 12px;}
+.scard-top{margin-bottom:6px;}
+.scard-venue-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2px;}
+.scard-venue{font-size:16px;font-weight:bold;color:rgba(255,235,180,0.92);line-height:1.2;font-family:'Georgia','Times New Roman',serif;}
+.scard-date{font-size:11px;color:rgba(255,255,255,0.35);flex-shrink:0;margin-left:8px;}
+.scard-meta{font-size:11px;color:rgba(255,255,255,0.35);margin-bottom:10px;}
+
+/* 4-stat row on collapsed card */
+.scard-stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
+.scard-stat{background:rgba(0,0,0,0.25);border:1px solid rgba(245,200,66,0.1);border-radius:7px;padding:8px 4px;text-align:center;}
+.scard-stat-val{font-size:15px;font-weight:bold;font-family:'Courier New',monospace;color:#fff;display:block;line-height:1.2;}
+.scard-stat-val.win{color:#4cd97a;}
+.scard-stat-val.loss{color:#e06060;}
+.scard-stat-val.even{color:rgba(255,255,255,0.4);}
+.scard-stat-lbl{font-size:8px;color:rgba(245,200,66,0.4);letter-spacing:1px;text-transform:uppercase;display:block;margin-top:3px;}
 
 /* Expand chevron */
 .expand-chevron{font-size:9px;color:rgba(245,200,66,0.3);display:inline-block;transition:transform .2s;margin-left:6px;}
 .scard.expanded .expand-chevron{transform:rotate(180deg);}
 
-/* ── Stat tiles in card ── */
-.stat-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:4px 0 10px;}
-.stat-chip{background:rgba(0,0,0,0.3);border:1px solid rgba(245,200,66,0.1);border-radius:7px;padding:7px 4px;text-align:center;}
-.stat-val{font-size:15px;font-weight:bold;color:#f5c842;font-family:'Courier New',monospace;display:block;}
-.stat-lbl{font-size:8px;color:rgba(245,200,66,0.4);letter-spacing:1px;text-transform:uppercase;display:block;margin-top:2px;}
-
 /* ── Expanded section ── */
-.scard-expand{display:none;border-top:1px solid rgba(245,200,66,0.1);padding:12px 14px 14px;}
+.scard-expand{display:none;border-top:1px solid rgba(245,200,66,0.1);padding:10px 14px 14px;}
 .scard.expanded .scard-expand{display:block;}
 
-/* Full stat grid */
-.full-stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;}
+/* ── Hands list ── */
+/* ── Lifetime stats tiles ── */
 .rs-tile{background:rgba(0,0,0,0.25);border:1px solid rgba(245,200,66,0.12);border-radius:7px;padding:9px 8px;text-align:center;}
 .rs-val{font-size:18px;font-weight:bold;color:#f5c842;font-family:'Courier New',monospace;display:block;}
 .rs-lbl{font-size:9px;color:rgba(245,200,66,0.4);letter-spacing:1.2px;text-transform:uppercase;display:block;margin-top:2px;}
 
-/* ── Hands sub-section ── */
-.hands-section-toggle{display:flex;align-items:center;gap:6px;padding:9px 0 9px;cursor:pointer;border-top:1px solid rgba(245,200,66,0.08);color:rgba(245,200,66,0.55);font-size:11px;font-weight:bold;letter-spacing:1.5px;text-transform:uppercase;-webkit-user-select:none;}
-.hands-section-toggle .hst-chevron{font-size:9px;display:inline-block;transition:transform .2s;margin-left:auto;}
-.hands-section-toggle.open .hst-chevron{transform:rotate(180deg);}
-.hands-list{display:none;padding:4px 0 0;}
-.hands-list.open{display:block;}
+.hands-list{padding:4px 0 0;}
 
 /* Hand entry card */
 .hcard{background:rgba(0,0,0,0.2);border:1px solid rgba(255,255,255,0.06);border-radius:8px;margin-bottom:6px;font-size:12px;overflow:hidden;cursor:pointer;-webkit-user-select:none;}
@@ -254,32 +244,9 @@ function pnlClass(v){ return v>0?'win':v<0?'loss':'even'; }
 function fmtPnl(v){ if(v==null) return '–'; return v===0?'±0':(v>0?'+'+v:String(v)); }
 
 function calcSessionStats(s){
-  let hands = s.hands||[];
-  let n = hands.length;
+  let n = (s.hands||[]).length;
   if(!n) return null;
-  let vpip=0, pfr=0, folds=0, limps=0, raises=0, calls=0, checks=0;
-  let cbet=0, cbetOpp=0;
-  hands.forEach(h=>{
-    let pf = h.preflop||'';
-    if(pf==='fold') folds++;
-    else{
-      vpip++;
-      if(pf==='limp'||pf==='call') { limps++; }
-      if(pf==='raise'||pf==='3bet') { raises++; pfr++; }
-      if(pf==='call') calls++;
-      if(pf==='check') checks++;
-    }
-    // cbet: raised preflop and bet flop
-    if((pf==='raise'||pf==='3bet') && h.flop && h.flop.actions && h.flop.actions.includes('bet')){ cbet++; }
-    if(pf==='raise'||pf==='3bet'){ cbetOpp++; }
-  });
-  let vpipPct = n>0 ? Math.round(vpip/n*100) : 0;
-  let pfrPct  = n>0 ? Math.round(pfr/n*100) : 0;
-  let foldPct = n>0 ? Math.round(folds/n*100) : 0;
-  let limpPct = n>0 ? Math.round(limps/n*100) : 0;
-  let raisePct= n>0 ? Math.round(raises/n*100) : 0;
-  let cbetPct = cbetOpp>0 ? Math.round(cbet/cbetOpp*100) : null;
-  return { n, vpipPct, pfrPct, foldPct, limpPct, raisePct, cbetPct };
+  return { n };
 }
 
 let expandedSessions = new Set();
@@ -320,34 +287,28 @@ function renderSessionCards(){
     let pnl = s.pnl;
     let pnlStr = pnl!=null ? (pnl>=0?(pnl===0?'±$0':'+$'+pnl):'-$'+Math.abs(pnl)) : '–';
 
+    let phrStr = s.hoursPlayed ? fmtPhr(pnl, s.hoursPlayed) : '–';
+    let phrColor = pnl>0?'#4cd97a':pnl<0?'#e06060':'rgba(255,255,255,0.4)';
+
     let card = document.createElement('div');
     card.className = 'scard'+(isExp?' expanded':'');
     card.innerHTML = `
       <div class="scard-body">
         <div class="scard-top">
-          <span class="scard-label">Session<span class="expand-chevron">▼</span></span>
-          <span class="scard-date">${esc(fmtDate(s.startedAt))}</span>
+          <div class="scard-venue-row">
+            <span class="scard-venue">${esc(s.venue||'Unknown Venue')}</span>
+            <span class="scard-date">${esc(fmtDate(s.startedAt))}</span>
+          </div>
+          <div class="scard-meta">${s.gameType||'NL Hold\'em'} · ${s.stake||'?'}</div>
         </div>
-        <div class="scard-mid">
-          <div class="scard-info">
-            <div class="scard-venue">${esc(s.venue||'Unknown Venue')}</div>
-            <div class="scard-meta">${s.gameType||'NL Hold\'em'} · ${s.stake||'?'} · ${fmtHrs(s.hoursPlayed)}</div>
-            ${stats ? `<div class="stat-strip">
-              <div class="stat-chip"><span class="stat-val">${stats.vpipPct}%</span><span class="stat-lbl">VPIP</span></div>
-              <div class="stat-chip"><span class="stat-val">${stats.pfrPct}%</span><span class="stat-lbl">PFR</span></div>
-              <div class="stat-chip"><span class="stat-val">${stats.foldPct}%</span><span class="stat-lbl">Fold</span></div>
-              <div class="stat-chip"><span class="stat-val">${stats.n}</span><span class="stat-lbl">Hands</span></div>
-            </div>` : ''}
-          </div>
-          <div class="scard-result">
-            <span class="scard-pnl ${pnlClass(pnl)}">${pnlStr}</span>
-            ${s.hoursPlayed ? `<span class="scard-hands" style="color:${pnl>0?'rgba(76,217,122,0.6)':pnl<0?'rgba(224,96,96,0.6)':'rgba(255,255,255,0.3)'}">${fmtPhr(pnl,s.hoursPlayed)}</span>` : ''}
-            ${stats ? `<span class="scard-hands">${stats.n} hands</span>` : ''}
-          </div>
+        <div class="scard-stats-row">
+          <div class="scard-stat"><span class="scard-stat-val">${stats ? stats.n : 0}</span><span class="scard-stat-lbl">Hands</span></div>
+          <div class="scard-stat"><span class="scard-stat-val ${pnlClass(pnl)}">${pnlStr}</span><span class="scard-stat-lbl">P&amp;L</span></div>
+          <div class="scard-stat"><span class="scard-stat-val">${fmtHrs(s.hoursPlayed)}</span><span class="scard-stat-lbl">Hours</span></div>
+          <div class="scard-stat"><span class="scard-stat-val" style="color:${phrColor}">${phrStr}</span><span class="scard-stat-lbl">$/hr</span></div>
         </div>
       </div>
       <div class="scard-expand">
-        ${stats ? buildFullStats(s, stats) : ''}
         ${buildHandsList(s)}
         <div class="scard-expand-footer">
           <button class="scard-delete" data-id="${s.id}">Delete Session</button>
@@ -356,7 +317,6 @@ function renderSessionCards(){
 
     card.addEventListener('click', e=>{
       if(e.target.closest('.scard-delete')) return;
-      if(e.target.closest('.hands-section-toggle')) return;
       if(e.target.closest('.hands-list')) return;
       if(expandedSessions.has(s.id)) expandedSessions.delete(s.id);
       else expandedSessions.add(s.id);
@@ -372,17 +332,6 @@ function renderSessionCards(){
       renderSessionCards();
     });
 
-    // Wire hands toggle
-    let hToggle = card.querySelector('.hands-section-toggle');
-    if(hToggle){
-      hToggle.addEventListener('click', e=>{
-        e.stopPropagation();
-        let list = card.querySelector('.hands-list');
-        let isOpen = list.classList.toggle('open');
-        hToggle.classList.toggle('open', isOpen);
-      });
-    }
-
     // Wire individual hand card expand
     card.querySelector('.hands-list').addEventListener('click', e=>{
       e.stopPropagation();
@@ -395,34 +344,14 @@ function renderSessionCards(){
   });
 }
 
-function buildFullStats(s, stats){
-  if(!stats) return '';
-  let cbetStr = stats.cbetPct!=null ? stats.cbetPct+'%' : '–';
-  let phrStr = s.hoursPlayed ? fmtPhr(s.pnl, s.hoursPlayed) : '–';
-  let phrColor = s.pnl>0?'#4cd97a':s.pnl<0?'#e06060':'rgba(255,255,255,0.4)';
-  return `<div class="full-stat-grid">
-    <div class="rs-tile"><span class="rs-val">${stats.vpipPct}%</span><span class="rs-lbl">VPIP</span></div>
-    <div class="rs-tile"><span class="rs-val">${stats.pfrPct}%</span><span class="rs-lbl">PFR</span></div>
-    <div class="rs-tile"><span class="rs-val">${stats.foldPct}%</span><span class="rs-lbl">Fold %</span></div>
-    <div class="rs-tile"><span class="rs-val">${stats.limpPct}%</span><span class="rs-lbl">Limp %</span></div>
-    <div class="rs-tile"><span class="rs-val">${stats.raisePct}%</span><span class="rs-lbl">Raise %</span></div>
-    <div class="rs-tile"><span class="rs-val">${cbetStr}</span><span class="rs-lbl">C-Bet %</span></div>
-    <div class="rs-tile"><span class="rs-val">${stats.n}</span><span class="rs-lbl">Hands</span></div>
-    <div class="rs-tile"><span class="rs-val" style="color:${s.pnl>0?'#4cd97a':s.pnl<0?'#e06060':'rgba(255,255,255,0.4)'}">${fmtPnl(s.pnl)}</span><span class="rs-lbl">P&amp;L ($)</span></div>
-    <div class="rs-tile"><span class="rs-val">${fmtHrs(s.hoursPlayed)}</span><span class="rs-lbl">Hours</span></div>
-    <div class="rs-tile"><span class="rs-val" style="color:${phrColor}">${phrStr}</span><span class="rs-lbl">$/hr</span></div>
-  </div>`;
-}
-
 function buildHandsList(s){
   let hands = (s.hands||[]);
-  let html = `<div class="hands-section-toggle"><span>Recorded Hands (${hands.length})</span><span class="hst-chevron">▼</span></div>
-  <div class="hands-list">`;
+  let html = '<div class="hands-list">';
   if(!hands.length){
-    html += '<div style="color:rgba(255,255,255,0.25);font-size:12px;padding:8px 0 4px;">No hands recorded.</div>';
+    html += '<div style="color:rgba(255,255,255,0.25);font-size:13px;padding:12px 4px;">No hands recorded.</div>';
   } else {
     hands.slice().reverse().forEach((h,ri)=>{
-      let hNum = hands.length - ri;
+      let hNum = ri + 1;
       let hid = s.id+'_'+h.id;
       html += buildHandCard(h, hNum, hid);
     });
@@ -568,12 +497,9 @@ function buildPositionStatsTable(sessions){
     (s.hands||[]).forEach(h=>{
       let pos = h.positions?.hero;
       if(!pos) return;
-      if(!byPos[pos]) byPos[pos] = {hands:0,vpip:0,pfr:0,pnl:0};
+      if(!byPos[pos]) byPos[pos] = {hands:0,pnl:0};
       let p = byPos[pos];
       p.hands++;
-      let pf = h.preflop||'';
-      if(pf!=='fold' && pf!=='') p.vpip++;
-      if(pf==='raise'||pf==='3bet') p.pfr++;
       if(h.result!=null) p.pnl += h.result;
     });
   });
@@ -582,16 +508,12 @@ function buildPositionStatsTable(sessions){
   let positions = [...POS_ORDER, ...seenExtras];
   let rows = positions.map(pos=>{
     let p = byPos[pos];
-    if(!p) return `<tr><td>${esc(pos)}</td><td>–</td><td>–</td><td>–</td><td>–</td></tr>`;
-    let vpipPct = p.hands>0 ? Math.round(p.vpip/p.hands*100) : 0;
-    let pfrPct  = p.hands>0 ? Math.round(p.pfr/p.hands*100) : 0;
+    if(!p) return `<tr><td>${esc(pos)}</td><td>–</td><td>–</td></tr>`;
     let pnlStr  = p.pnl===0?'±0':(p.pnl>0?'+$'+p.pnl:'-$'+Math.abs(p.pnl));
     let pnlCls  = p.pnl>0?'pnl-win':p.pnl<0?'pnl-loss':'pnl-even';
     return `<tr>
       <td>${esc(pos)}</td>
       <td>${p.hands}</td>
-      <td>${vpipPct}%</td>
-      <td>${pfrPct}%</td>
       <td class="${pnlCls}">${pnlStr}</td>
     </tr>`;
   }).join('');
@@ -599,7 +521,7 @@ function buildPositionStatsTable(sessions){
     <div class="pos-stats-title">Stats by Position</div>
     <table class="pos-table">
       <thead><tr>
-        <th>Pos</th><th>Hands</th><th>VPIP</th><th>PFR</th><th>P&amp;L</th>
+        <th>Pos</th><th>Hands</th><th>P&amp;L</th>
       </tr></thead>
       <tbody>${rows}</tbody>
     </table>

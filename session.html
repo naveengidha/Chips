@@ -291,15 +291,19 @@ body{display:flex;flex-direction:column;height:100dvh;max-height:100dvh;overflow
 }
 .result-pnl-cell{
   grid-column:3/7;
-  display:flex;align-items:center;gap:8px;padding:8px 10px;
+  display:flex;align-items:center;padding:6px 10px;
 }
-.result-display{font-size:20px;font-weight:bold;font-family:'Courier New',monospace;flex-shrink:0;min-width:72px;}
-.result-display.pos{color:#4cd97a;}
-.result-display.neg{color:#e06060;}
-.result-display.zero{color:rgba(255,255,255,0.3);}
-input[type=range].result-slider{-webkit-appearance:none;appearance:none;flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,0.1);outline:none;cursor:pointer;}
-input[type=range].result-slider::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#c9b030,#f5c842);box-shadow:0 1px 6px rgba(0,0,0,0.5);}
-input[type=range].result-slider::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#c9b030,#f5c842);border:none;}
+.result-input{
+  flex:1;height:44px;padding:0 12px;
+  border-radius:6px;border:1px solid rgba(80,140,80,0.2);border-bottom:2px solid rgba(245,200,66,0.3);
+  background:#0a1a0f;font-size:20px;font-weight:bold;font-family:'Courier New',monospace;
+  color:#fff;text-align:center;color-scheme:dark;
+}
+.result-input::placeholder{color:rgba(255,255,255,0.2);}
+.result-input:focus{outline:none;border-color:rgba(245,200,66,0.6);}
+.result-input.pos{color:#4cd97a;}
+.result-input.neg{color:#e06060;}
+.result-input.zero{color:rgba(255,255,255,0.3);}
 
 /* ── LOG HAND BUTTON ── */
 .log-hand-btn{flex-shrink:0;width:100%;padding:13px;border:none;border-radius:0;font-size:15px;font-weight:bold;background:linear-gradient(135deg,#c9b030,#f5c842,#c9b030);color:#1a1a0a;cursor:pointer;letter-spacing:.5px;font-family:'Georgia',serif;margin-bottom:max(env(safe-area-inset-bottom),0px);}
@@ -429,8 +433,7 @@ input[type=range].result-slider::-moz-range-thumb{width:26px;height:26px;border-
   <div class="result-row-wrap" id="resultRowWrap">
     <div class="result-label-cell">Result</div>
     <div class="result-pnl-cell">
-      <div class="result-display zero" id="resultDisplay">±$0</div>
-      <input type="range" class="result-slider" id="resultSlider" min="-500" max="500" step="5" value="0" oninput="onSliderInput(this.value)">
+      <input type="number" class="result-input" id="resultSlider" inputmode="numeric" placeholder="±$0" value="" oninput="onSliderInput(this.value)">
     </div>
   </div>
 
@@ -1102,17 +1105,14 @@ function closeNotes(){
 
 // ── Result slider ──
 function onSliderInput(val){
-  let n = parseInt(val);
-  let el = document.getElementById('resultDisplay');
-  el.textContent = n===0?'±$0':(n>0?'+$'+n:'-$'+Math.abs(n));
-  el.className = 'result-display '+(n>0?'pos':n<0?'neg':'zero');
+  let n = parseInt(val)||0;
+  let el = document.getElementById('resultSlider');
+  el.className = 'result-input '+(n>0?'pos':n<0?'neg':'zero');
 }
 function initResultSlider(){
-  let buyin = currentSession?.buyin||500;
   let s = document.getElementById('resultSlider');
-  s.min=-buyin; s.max=buyin; s.value=0;
-  document.getElementById('resultDisplay').textContent='±$0';
-  document.getElementById('resultDisplay').className='result-display zero';
+  s.value = '';
+  s.className = 'result-input zero';
 }
 
 // ── Log hand ──
@@ -1276,15 +1276,12 @@ function refreshHandTotals(){
   let potEl = document.getElementById('totPot');
   if(potEl) potEl.textContent = '$'+pot;
 
-  // auto-set slider to negative of hero's committed chips
+  // auto-set result input to negative of hero's committed chips
   let committed = calcHeroCommitted();
   if(committed > 0){
-    let slider = document.getElementById('resultSlider');
-    let neg = -committed;
-    let min = parseInt(slider.min);
-    let val = Math.max(min, neg);
-    slider.value = val;
-    onSliderInput(val);
+    let inp = document.getElementById('resultSlider');
+    inp.value = -committed;
+    onSliderInput(-committed);
   }
 }
 
@@ -1356,13 +1353,10 @@ function confirmEndSession(){
 function openEndSession(){
   if(!currentSession) return;
   let hands=currentSession.hands||[], n=hands.length, pnl=currentSession.pnl||0;
-  let vpip=0,pfr=0;
-  hands.forEach(h=>{ if(h.preflop&&h.preflop!=='fold'){vpip++;if(h.preflop==='raise'||h.preflop==='3bet')pfr++;} });
   let pnlStr=pnl===0?'±$0':(pnl>0?'+$'+pnl:'-$'+Math.abs(pnl));
   document.getElementById('endSummaryStats').innerHTML=`
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-      ${[['Hands',n,'#f5c842'],['P&L',pnlStr,pnl>0?'#4cd97a':pnl<0?'#e06060':'rgba(255,255,255,0.35)'],
-         ['VPIP',n>0?Math.round(vpip/n*100)+'%':'–','#f5c842'],['PFR',n>0?Math.round(pfr/n*100)+'%':'–','#f5c842']]
+      ${[['Hands',n,'#f5c842'],['P&L',pnlStr,pnl>0?'#4cd97a':pnl<0?'#e06060':'rgba(255,255,255,0.35)']]
         .map(([l,v,c])=>`<div style="background:rgba(0,0,0,0.25);border:1px solid rgba(245,200,66,0.1);border-radius:7px;padding:9px;text-align:center;"><span style="font-size:18px;font-weight:bold;color:${c};font-family:'Courier New',monospace;display:block;">${v}</span><span style="font-size:9px;color:rgba(245,200,66,0.4);letter-spacing:1.2px;text-transform:uppercase;">${l}</span></div>`).join('')}
     </div>`;
   document.getElementById('cashoutInput').value='';

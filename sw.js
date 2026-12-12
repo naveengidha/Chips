@@ -1,4 +1,4 @@
-const CACHE = 'felt-chips-v5';
+const CACHE = 'felt-chips-v6';
 const BASE = self.location.pathname.replace(/\/sw\.js$/, '');
 const ASSETS = [
   BASE + '/index.html',
