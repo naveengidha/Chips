@@ -191,7 +191,27 @@ body{display:flex;flex-direction:column;height:100dvh;max-height:100dvh;overflow
 }
 .cards-cell:active{background:rgba(255,255,255,0.03);}
 
-/* ── ACTION MODAL ── */
+/* ── TOTALS STRIP ── */
+.totals-strip{
+  display:flex;justify-content:space-around;align-items:stretch;
+  margin:12px 10px 0;
+  background:#0d1f10;
+  border:1px solid rgba(245,200,66,0.1);
+  border-radius:10px;
+  overflow:hidden;
+}
+.totals-item{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:12px 8px;gap:4px;
+  border-right:1px solid rgba(245,200,66,0.07);
+}
+.totals-item:last-child{border-right:none;}
+.totals-item-stack{cursor:pointer;}
+.totals-item-stack:active{background:rgba(255,255,255,0.03);}
+.totals-val{font-size:22px;font-weight:bold;font-family:'Courier New',monospace;color:#fff;line-height:1;}
+.totals-lbl{font-size:9px;font-weight:bold;letter-spacing:1.5px;text-transform:uppercase;color:rgba(245,200,66,0.4);}
+
+
 .act-modal-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:200;}
 .act-modal-backdrop.open{display:block;}
 .act-modal{
@@ -384,6 +404,25 @@ input[type=range].result-slider::-moz-range-thumb{width:26px;height:26px;border-
     <div class="hand-grid" id="handGrid">
       <!-- populated by JS -->
     </div>
+    <!-- Session totals strip -->
+    <div class="totals-strip">
+      <div class="totals-item">
+        <span class="totals-val" id="totHands">0</span>
+        <span class="totals-lbl">Hands</span>
+      </div>
+      <div class="totals-item">
+        <span class="totals-val" id="totPnl" style="color:rgba(255,255,255,0.35);">±$0</span>
+        <span class="totals-lbl">P&amp;L</span>
+      </div>
+      <div class="totals-item">
+        <span class="totals-val" id="totPot">$0</span>
+        <span class="totals-lbl">Pot</span>
+      </div>
+      <div class="totals-item totals-item-stack" onclick="openStackEdit()">
+        <span class="totals-val" id="totStack">–</span>
+        <span class="totals-lbl">Stack <span style="font-size:8px;opacity:0.5;">✎</span></span>
+      </div>
+    </div>
   </div>
 
   <!-- RESULT ROW -->
@@ -452,6 +491,16 @@ input[type=range].result-slider::-moz-range-thumb{width:26px;height:26px;border-
   <button class="notes-done" onclick="closeNotes()">Done</button>
 </div>
 
+<!-- ════ STACK EDIT MODAL ════ -->
+<div class="act-modal-backdrop" id="stackBackdrop" onclick="closeStackEdit()"></div>
+<div class="act-modal" id="stackModal" style="width:min(280px,calc(100vw - 48px));">
+  <div class="act-modal-title">Current Stack ($)</div>
+  <div class="act-modal-body">
+    <input class="exp-amt-input" id="stackInput" type="number" inputmode="numeric" placeholder="e.g. 320" min="0" style="font-size:22px;height:52px;">
+    <button class="exp-done" onclick="saveStackEdit()">Done ✓</button>
+  </div>
+</div>
+
 <!-- ════ ACTION MODAL ════ -->
 <div class="act-modal-backdrop" id="actModalBackdrop" onclick="collapseExpand()"></div>
 <div class="act-modal" id="actModal">
@@ -498,6 +547,7 @@ function saveActive(s){ let all=loadSessions(); let i=all.findIndex(x=>x.id===s.
 // ── Session state ──
 let currentSession = null;
 let nextHeroPositionIdx = null;
+let manualStack = null; // null = derive from buyin+pnl; number = user override
 
 // ── Hand state ──
 // gridState[pos][street] = { action/actions, amount }
@@ -569,6 +619,7 @@ function showSession(){
   let title = currentSession.stake ? currentSession.stake+' · '+currentSession.venue : currentSession.venue;
   document.getElementById('sessionTitle').textContent = title;
   nextHeroPositionIdx = null;
+  manualStack = null;
   resetHand();
 }
 
@@ -888,6 +939,7 @@ function refreshCellSummary(pos, street){
     empty.textContent = '—';
     btn.appendChild(empty);
   }
+  refreshHandTotals();
 }
 
 function toggleExpand(pos, street, gc){
@@ -1131,6 +1183,7 @@ function logHand(){
 
   currentSession.hands.push(hand);
   currentSession.pnl = (currentSession.pnl||0) + result;
+  if(manualStack !== null) manualStack += result;
   saveActive(currentSession);
 
   // advance hero position
@@ -1163,6 +1216,117 @@ function resetHand(){
   initResultSlider();
   renderGrid();
   updateHandNumber();
+  renderTotals();
+}
+
+// ── Stake parsing ──
+function parseStake(){
+  let s = (currentSession?.stake||'').replace(/\s/g,'');
+  // match patterns like $1/$2, 1/2, $1/$3, 2/5 etc.
+  let m = s.match(/\$?(\d+(?:\.\d+)?)\/\$?(\d+(?:\.\d+)?)/);
+  if(m) return { sb: parseFloat(m[1]), bb: parseFloat(m[2]) };
+  return { sb: 0, bb: 0 };
+}
+
+// blind post for a position (0 if not SB/BB or stake unknown)
+function blindPost(pos){
+  let { sb, bb } = parseStake();
+  if(pos === 'SB') return sb;
+  if(pos === 'BB') return bb;
+  return 0;
+}
+
+// sum of all amounts hero committed (blind + action amounts)
+function calcHeroCommitted(){
+  if(!heroPos) return 0;
+  let total = blindPost(heroPos);
+  let st = gridState[heroPos];
+  if(!st) return total;
+  STREETS.forEach(street=>{
+    let s = st[street];
+    if(s?.amount) total += s.amount;
+  });
+  return total;
+}
+
+// pot = all blind posts for active positions + all entered amounts
+function calcPotSize(){
+  let pot = 0;
+  let posList = sessionPositions();
+  posList.forEach(pos=>{
+    let st = gridState[pos];
+    if(!st) return;
+    // only count positions that have any action entered
+    let hasAction = st.preflop?.action || STREETS.slice(1).some(s=>st[s]?.actions?.length);
+    // always count SB/BB blind posts if hero has acted (they're in the pot regardless)
+    let isBlind = (pos==='SB'||pos==='BB');
+    if(hasAction || (isBlind && heroPos)){
+      pot += blindPost(pos);
+      STREETS.forEach(street=>{
+        if(st[street]?.amount) pot += st[street].amount;
+      });
+    }
+  });
+  return pot;
+}
+
+// refresh pot tile and auto-set result slider from hero committed
+function refreshHandTotals(){
+  let pot = calcPotSize();
+  let potEl = document.getElementById('totPot');
+  if(potEl) potEl.textContent = '$'+pot;
+
+  // auto-set slider to negative of hero's committed chips
+  let committed = calcHeroCommitted();
+  if(committed > 0){
+    let slider = document.getElementById('resultSlider');
+    let neg = -committed;
+    let min = parseInt(slider.min);
+    let val = Math.max(min, neg);
+    slider.value = val;
+    onSliderInput(val);
+  }
+}
+
+// ── Totals strip ──
+function renderTotals(){
+  if(!currentSession) return;
+  let n = (currentSession.hands||[]).length;
+  let pnl = currentSession.pnl||0;
+  let stack = manualStack !== null ? manualStack : (currentSession.buyin||0) + pnl;
+
+  document.getElementById('totHands').textContent = n;
+
+  let pnlEl = document.getElementById('totPnl');
+  pnlEl.textContent = pnl===0?'±$0':(pnl>0?'+$'+pnl:'-$'+Math.abs(pnl));
+  pnlEl.style.color = pnl>0?'#4cd97a':pnl<0?'#e06060':'rgba(255,255,255,0.35)';
+
+  let stackEl = document.getElementById('totStack');
+  stackEl.textContent = '$'+stack;
+  stackEl.style.color = stack > (currentSession.buyin||0) ? '#4cd97a' : stack < (currentSession.buyin||0) ? '#e06060' : '#fff';
+
+  // reset pot for new hand
+  let potEl = document.getElementById('totPot');
+  if(potEl) potEl.textContent = '$0';
+}
+
+function openStackEdit(){
+  let stack = manualStack !== null ? manualStack : ((currentSession.buyin||0) + (currentSession.pnl||0));
+  let inp = document.getElementById('stackInput');
+  inp.value = stack || '';
+  document.getElementById('stackBackdrop').classList.add('open');
+  document.getElementById('stackModal').classList.add('open');
+  setTimeout(()=>inp.focus(), 50);
+}
+function closeStackEdit(){
+  document.getElementById('stackBackdrop').classList.remove('open');
+  document.getElementById('stackModal').classList.remove('open');
+}
+function saveStackEdit(){
+  let val = parseInt(document.getElementById('stackInput').value);
+  if(!isNaN(val) && val >= 0) manualStack = val;
+  closeStackEdit();
+  renderTotals();
 }
 
 function updateHandNumber(){
